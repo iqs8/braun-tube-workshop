@@ -28,7 +28,7 @@ def weekly_report(days: Days, today: date, cfg: Config) -> str:
         f"🔥 Calories: {_calories(week, previous, cfg)}",
         "🏋️ Workouts:",
         *_workouts(week, cfg),
-        f"⚖️ Weight: {_weight(week, previous, cfg)}",
+        f"⚖️ Body weight: {_weight(week, previous, cfg)}",
         f"❤️ Resting HR: {_resting_hr(week, previous)}",
     ])
 
@@ -52,7 +52,12 @@ def _sleep(week: list[Day], previous: list[Day], cfg: Config) -> str:
     prev = _average(_known(d.minutes_asleep for d in previous))
     short = sum(m < cfg.sleep_mid_min for m in nights)
     return (f"avg {duration(_average(nights))} ({_prev(prev, duration)}) · "
-            f"{count(short, 'night')} under {duration(cfg.sleep_mid_min)}")
+            f"{count(short, 'night')} under {duration(cfg.sleep_mid_min)} · {_tracked(nights, 'night')}")
+
+
+def _tracked(values: list, word: str) -> str:
+    """"6/7 nights tracked"."""
+    return f"{len(values)}/7 {word}s tracked"
 
 
 def _efficiency(week: list[Day], previous: list[Day]) -> str:
@@ -60,7 +65,9 @@ def _efficiency(week: list[Day], previous: list[Day]) -> str:
 
 
 def _resting_hr(week: list[Day], previous: list[Day]) -> str:
-    return _plain_average([d.resting_hr for d in week], [d.resting_hr for d in previous])
+    text = _plain_average([d.resting_hr for d in week], [d.resting_hr for d in previous])
+    readings = _known(d.resting_hr for d in week)
+    return f"{text} · {_tracked(readings, 'day')}" if readings else text
 
 
 def _plain_average(week: list, previous: list) -> str:
@@ -94,7 +101,7 @@ def _calories(week: list[Day], previous: list[Day], cfg: Config) -> str:
     prev = _average(_known(d.calories for d in previous))
     low = sum(c < cfg.cal_floor for c in totals)
     return (f"avg {_average(totals):,.0f}/day ({_prev(prev, '{:,.0f}'.format)}) · "
-            f"{count(low, 'day')} under {cfg.cal_floor:,}")
+            f"{count(low, 'day')} under {cfg.cal_floor:,} · {_tracked(totals, 'day')}")
 
 
 def _workouts(week: list[Day], cfg: Config) -> list[str]:

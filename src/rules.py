@@ -40,9 +40,9 @@ def activity_alerts(days: Days, today: date, cfg: Config) -> list[str]:
 def _weigh_in_reminder(days: Days, today: date) -> str:
     weighed = [d for d, day in days.items() if d < today and day.weight_kg is not None]
     if not weighed:
-        return f"No weight logged in {MAX_LOOKBACK_DAYS}+ days."
+        return f"No body weight logged in {MAX_LOOKBACK_DAYS}+ days."
     last = max(weighed)
-    return f"No weight logged since {day_label(last)} ({count((today - last).days, 'day')})."
+    return f"No body weight logged since {day_label(last)} ({count((today - last).days, 'day')})."
 
 
 def sleep_alerts(days: Days, today: date, cfg: Config) -> list[str]:

@@ -68,8 +68,8 @@ class ActivityRules(unittest.TestCase):
     def test_weigh_in_reminder(self):
         fine = {1: 3200, 2: 3200, 3: 3200}
         self.assertEqual(self.alerts(fine, {2: 80.0, 5: 81.0}),
-                         ["No weight logged since Sun Dec 13 (2 days)."])
-        self.assertEqual(self.alerts(fine, {}), ["No weight logged in 14+ days."])
+                         ["No body weight logged since Sun Dec 13 (2 days)."])
+        self.assertEqual(self.alerts(fine, {}), ["No body weight logged in 14+ days."])
 
 
 class SleepRules(unittest.TestCase):
@@ -131,7 +131,7 @@ class WeeklyReport(unittest.TestCase):
     # The week is the 7 days before today, and today itself is left out.
     def test_week_boundaries(self):
         days = make_days("calories", {0: 9000, 1: 3000, 7: 2000, 8: 2500, 14: 2700})
-        self.assertIn("Calories: avg 2,500/day (prev avg 2,600) · 1 day under 2,800",
+        self.assertIn("Calories: avg 2,500/day (prev avg 2,600) · 1 day under 2,800 · 2/7 days tracked",
                       weekly_report(days, TODAY, CFG))
 
     # With fewer than 3 weigh-ins in either week, no change figure is shown.
