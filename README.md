@@ -1,6 +1,6 @@
 # braun-tube-workshop
 
-A small homelab service that watches my Fitbit data and tells me on Discord when my sleep or activity slips. It's named after Mr Braun's TV shop in Steins;Gate, and he's the one posting.
+A small homelab service that watches my Fitbit data and tells me on Discord when my sleep or activity slips. 
 
 Each run reads my data from the [Google Health API](https://developers.google.com/health), checks it against fixed rules, and posts one message if something needs my attention. Once a week it posts a report whatever happened. If a step fails, the error is posted to the same channel.
 
