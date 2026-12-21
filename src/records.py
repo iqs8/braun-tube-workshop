@@ -33,7 +33,8 @@ class Day:
     efficiency: int | None = None  # 0-100
     bedtime: datetime | None = None
     session_start: datetime | None = None  # the device's own, less reliable, bedtime
-    calories: int | None = None
+    calories: int | None = None  # None when under CAL_NO_DATA (watch not worn)
+    raw_calories: int | None = None  # the API's number, even when under CAL_NO_DATA
     weight_kg: float | None = None
     resting_hr: int | None = None
     workouts: list[Workout] = field(default_factory=list)
@@ -106,12 +107,16 @@ def add_sleep(days: Days, points: list[dict], cfg: Config) -> None:
 
 
 def add_calories(days: Days, points: list[dict], cfg: Config) -> None:
-    """Days under CAL_NO_DATA stay None: the watch wasn't worn or didn't sync."""
+    """Days under CAL_NO_DATA keep `calories` None (the watch wasn't worn or didn't sync),
+    but still keep the number in `raw_calories` so it can be shown."""
     for point in points:
         kcal = point.get("totalCalories", {}).get("kcalSum")
         day = days.get(_date(point["civilStartTime"]["date"]))
-        if day is not None and kcal is not None and round(kcal) >= cfg.cal_no_data:
-            day.calories = round(kcal)
+        if day is None or kcal is None:
+            continue
+        day.raw_calories = round(kcal)
+        if day.raw_calories >= cfg.cal_no_data:
+            day.calories = day.raw_calories
 
 
 def add_weight(days: Days, points: list[dict], cfg: Config) -> None:

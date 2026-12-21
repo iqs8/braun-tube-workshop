@@ -1,11 +1,11 @@
-"""One run: read Google Health data, check it, post to Discord if needed.
+"""One run: read Google Health data, check it, post to Discord.
 
 MODE picks what the run does:
-  activity  yesterday's calories and weigh-ins; posts only if a rule fires
-  sleep     last night's sleep; posts only if a rule fires
-  weekly    the report for the last 7 days; always posts
+  activity  yesterday's calories, the 3-day average and weigh-ins
+  sleep     last night's sleep and the last few nights together
+  weekly    the report for the last 7 days
 
-Exit codes: 0 = finished (posted, or nothing to post), 1 = a step failed,
+Every mode always posts. Exit codes: 0 = posted, 1 = a step failed,
 2 = missing or wrong settings. A non-zero exit marks the Kubernetes Job as failed.
 """
 
@@ -20,7 +20,7 @@ from discord_webhook import DiscordError, Webhook
 from formatting import duration
 from health_api import HealthApi, HealthApiError, get_access_token
 from redact import ScrubbingFormatter, add_secret
-from rules import activity_alerts, alert_message, sleep_alerts
+from rules import activity_message, sleep_message
 from weekly_report import weekly_report
 
 log = logging.getLogger("main")
@@ -64,15 +64,12 @@ def fetch(api: HealthApi, today: date, cfg: config.Config) -> records.Days:
     return days
 
 
-def build_message(days: records.Days, today: date, cfg: config.Config) -> str | None:
-    """The message to post, or None if nothing needs attention."""
+def build_message(days: records.Days, today: date, cfg: config.Config) -> str:
     if cfg.mode == "weekly":
         return weekly_report(days, today, cfg)
     if cfg.mode == "activity":
-        title, lines = "Activity check", activity_alerts(days, today, cfg)
-    else:
-        title, lines = "Sleep check", sleep_alerts(days, today, cfg)
-    return alert_message(title, today, lines) if lines else None
+        return activity_message(days, today, cfg)
+    return sleep_message(days, today, cfg)
 
 
 def print_nights(days: records.Days) -> None:
@@ -102,9 +99,6 @@ def run(cfg: config.Config, hook: Webhook) -> None:
         message = build_message(days, today, cfg)
 
         step = "posting to Discord"
-        if message is None:
-            log.info("%s check for %s: nothing needs attention, nothing posted.", cfg.mode, today)
-            return
         hook.message(message)
         log.info("%s message for %s %s.", cfg.mode, today, "printed" if cfg.dry_run else "posted")
 
